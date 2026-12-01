@@ -1,0 +1,215 @@
+
+
+<% layout("/layouts/boilerplate") %>
+<div class="row mb-3">
+    <div class="col-8 offset-3 mt-3">
+        <h3><%= listing.title %></h3>
+    </div>
+    <div class="card col-6 offset-3 show-card listing-card">
+    <img 
+       src="<%= listing.image.url %>" 
+       class="card-img-top show-img" 
+       alt="listing_image"
+       /> 
+
+        <div class="card-body">
+            <p class="card-text">Owned by <i><%= listing.owner && listing.owner.length ? listing.owner[0].username : 'Unknown' %></i></p>
+            <p class="card-text"><%= listing.description %></p>
+            <p class="card-text"> &#8377;<%= listing.price.toLocaleString("en-IN") %></p>
+            <p class="card-text"><%= listing.location %></p>
+            <p class="card-text"><%= listing.country %></p>
+            <hr>
+
+            <h4>Location Map</h4>
+            <div id="map" style="height:400px; width:100%; margin-bottom:20px;"></div>
+
+        </div>
+    </div>
+    <br/> 
+   <% if (currUser && listing.owner && listing.owner.length && String(listing.owner[0]._id) === String(currUser._id)) { %>
+        <div class="btns">
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>    
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                <button class="btn btn-dark offset-5">Delete</button>
+            </form>  
+        </div>
+    <% } %> 
+    <div class="col-8 offset-3 mt-3">
+
+
+    <hr>
+
+            <h4>Book this stay</h4>
+
+            <form action="/bookings/<%= listing._id %>" method="POST">
+
+                <div class="mb-2">
+                    <label>Check In</label>
+                    <input type="text" id="checkIn" name="checkIn" required class="form-control">
+                </div>
+
+                <div class="mb-2">
+                    <label>Check Out</label>
+                    <input type="text" id="checkOut" name="checkOut" required class="form-control">
+                </div>
+
+                <button class="btn btn-success mt-2">
+                    Book Now
+                </button>
+
+            </form>
+
+    <hr>
+
+        <hr>
+        <% if(currUser) { %>
+            <h4>Leave a review</h4>
+            <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
+                <div class="mb-3 mt-3">
+                    <label for="rating" class="form-label">Rating</label>
+                    <fieldset class="starability-slot">
+                        <legend>Rate this listing:</legend>
+                        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
+                        <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                        <label for="first-rate1" title="Terrible">1 star</label>
+                        <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                        <label for="first-rate2" title="Not good">2 stars</label>
+                        <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                        <label for="first-rate3" title="Average">3 stars</label>
+                        <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                        <label for="first-rate4" title="Very good">4 stars</label>
+                        <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                        <label for="first-rate5" title="Amazing">5 stars</label>
+                    </fieldset>
+                </div> 
+                <div class="mb-3 mt-3">
+                    <label for="comment" class="form-label">Comments</label>
+                    <textarea 
+                        name="review[comment]"
+                        id="comment"
+                        cols="30"
+                        rows="5"  
+                        class="form-control" 
+                        required
+                    ></textarea>
+                    <div class="invalid-feedback">Please add some comments for review</div>
+                </div>
+                <button class="btn btn-outline-dark">Submit</button>
+             </form>
+            <hr/>
+        <% } %> 
+        <p><h4>All Reviews</h4></p>
+        <div class="row">
+            <% for (const review of listing.reviews) { %>
+                <div class="card col-5 ms-3 mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">@<%= review.author.username %></h5>
+                         <p class="card-text"><%= review.comment %></p>
+                        <p class="card-text">
+                            <p class="starability-result" data-rating="3">Rated: 3 stars</p>
+                            Rating: 
+                            <% for(let i = 0; i < review.rating; i++) { %>
+                                ⭐
+                            <% } %>
+                            (<%= review.rating %> stars)
+                        </p>
+                        
+                    </div>
+                    <% if(currUser && (listing.owner[0]._id.equals(currUser._id) || review.author._id.equals(currUser._id))) { %>
+                        <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                            <button class="btn btn-sm btn-dark">Delete</button>
+                        </form>
+                    <% } %>
+                </div>                
+            <% } %>
+        </div> 
+    </div>
+</div> 
+<script>
+    //Form validation script
+    (() => {
+        'use strict';
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', (event) => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script> 
+
+
+<script>
+
+    flatpickr("#checkIn",{
+        minDate:"today"
+    });
+
+    flatpickr("#checkOut",{
+        minDate:"today"
+    });
+
+</script>
+
+
+<script>
+
+
+let bookedDates = [];
+
+console.log(bookedDates);
+
+flatpickr("#checkIn",{
+    minDate:"today",
+    disable: bookedDates
+});
+
+flatpickr("#checkOut",{
+    minDate:"today",
+    disable: bookedDates
+});
+</script>
+
+
+
+<!-- <script>
+
+var map = L.map('map').setView([28.6139, 77.2090], 5); 
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+}).addTo(map);
+
+var marker = L.marker([28.6139, 77.2090]).addTo(map);
+
+marker.bindPopup("Listing Location").openPopup();
+
+</script> -->
+
+
+<script>
+
+        let locationName = "<%= listing.location %>, <%= listing.country %>";
+
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${locationName}`)
+        .then(res => res.json())
+        .then(data => {
+
+        let lat = data[0].lat;
+        let lon = data[0].lon;
+
+        var map = L.map('map').setView([lat, lon], 10);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        var marker = L.marker([lat, lon]).addTo(map);
+
+        marker.bindPopup(locationName).openPopup();
+
+        });
+
+</script>

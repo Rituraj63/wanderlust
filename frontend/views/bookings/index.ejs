@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") %>
+
+<h2 class="mt-4">My Bookings</h2>
+
+<div class="row">
+
+<% for(let booking of bookings){ %>
+
+<div class="card col-4 m-3 p-2">
+
+<img src="<%= booking.listing.image.url %>" class="card-img-top">
+
+<div class="card-body">
+
+<h5><%= booking.listing.title %></h5>
+
+<p>Check In : <%= booking.checkIn.toDateString() %></p>
+<p>Check Out : <%= booking.checkOut.toDateString() %></p>
+
+<p><b>Total Paid : ₹<%= booking.totalPrice %></b></p>
+
+<form method="POST" action="/bookings/<%= booking._id %>?_method=DELETE">
+<button class="btn btn-danger mt-2">Cancel Booking</button>
+</form>
+
+</div>
+
+</div>
+
+<% } %>
+
+</div>
